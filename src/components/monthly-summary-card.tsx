@@ -21,6 +21,7 @@ export default function MonthlySummaryCard({ allSales }: { allSales: Sale[] }) {
     ).map(sale => ({
       productName: sale.productName,
       price: sale.price,
+      quantity: sale.quantity,
       totalAmount: sale.totalAmount,
       salesDate: sale.salesDate.toISOString(),
     }));

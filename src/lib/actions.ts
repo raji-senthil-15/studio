@@ -10,7 +10,7 @@ import type { Sale, SaleFirestoreData } from '@/lib/definitions'
 const SaleSchema = z.object({
   productName: z.string().min(1, { message: "Product name is required." }),
   price: z.coerce.number().positive({ message: "Price must be a positive number." }),
-  totalAmount: z.coerce.number().int().positive({ message: "Total amount must be a positive integer." }),
+  quantity: z.coerce.number().int().positive({ message: "Quantity must be a positive integer." }),
   salesDate: z.date({ required_error: "Sales date is required." }),
 })
 
@@ -18,7 +18,7 @@ export async function addSale(formData: FormData) {
   const validatedFields = SaleSchema.safeParse({
     productName: formData.get('productName'),
     price: formData.get('price'),
-    totalAmount: formData.get('totalAmount'),
+    quantity: formData.get('quantity'),
     salesDate: new Date(formData.get('salesDate') as string),
   })
 
@@ -30,10 +30,12 @@ export async function addSale(formData: FormData) {
   }
 
   try {
-    const { productName, price, totalAmount, salesDate } = validatedFields.data
+    const { productName, price, quantity, salesDate } = validatedFields.data
+    const totalAmount = price * quantity;
     await addDoc(collection(db, 'sales'), {
       productName,
       price,
+      quantity,
       totalAmount,
       salesDate: Timestamp.fromDate(salesDate),
     });

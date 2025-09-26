@@ -4,6 +4,7 @@ export type Sale = {
   id: string;
   productName: string;
   price: number;
+  quantity: number;
   totalAmount: number;
   salesDate: Date;
 };

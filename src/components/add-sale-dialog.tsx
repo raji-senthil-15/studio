@@ -24,8 +24,8 @@ const formSchema = z.object({
   price: z.coerce.number().positive({
     message: "Price must be a positive number.",
   }),
-  totalAmount: z.coerce.number().int().positive({
-    message: "Amount must be a positive number.",
+  quantity: z.coerce.number().int().positive({
+    message: "Quantity must be a positive number.",
   }),
   salesDate: z.date({
     required_error: "A sales date is required.",
@@ -41,7 +41,7 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
     defaultValues: {
       productName: "",
       price: 0,
-      totalAmount: 1,
+      quantity: 1,
       salesDate: new Date(),
     },
   })
@@ -51,12 +51,12 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
       const formData = new FormData()
       formData.append('productName', values.productName)
       formData.append('price', String(values.price))
-      formData.append('totalAmount', String(values.totalAmount))
+      formData.append('quantity', String(values.quantity))
       formData.append('salesDate', values.salesDate.toISOString())
 
       const result = await addSale(formData);
       
-      if (result?.message) {
+      if (result?.message && !result.errors) {
         toast({
             title: 'Success',
             description: result.message,
@@ -69,6 +69,12 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
         toast({
             title: 'Error',
             description: 'Please check the form for errors.',
+            variant: 'destructive',
+        });
+      } else {
+        toast({
+            title: 'Error',
+            description: result.message || 'An unknown error occurred.',
             variant: 'destructive',
         });
       }
@@ -115,10 +121,10 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
               />
               <FormField
                 control={form.control}
-                name="totalAmount"
+                name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Total Amount / Quantity</FormLabel>
+                    <FormLabel>Quantity</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} />
                     </FormControl>

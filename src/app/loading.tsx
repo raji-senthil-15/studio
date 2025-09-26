@@ -37,6 +37,7 @@ export default function Loading() {
               <TableRow>
                 <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                 <TableHead><Skeleton className="h-5 w-16" /></TableHead>
+                <TableHead><Skeleton className="h-5 w-16" /></TableHead>
                 <TableHead><Skeleton className="h-5 w-20" /></TableHead>
                 <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                 <TableHead><Skeleton className="h-5 w-8" /></TableHead>
@@ -45,6 +46,7 @@ export default function Loading() {
             <TableBody>
               {[...Array(5)].map((_, i) => (
                 <TableRow key={i}>
+                  <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-5 w-full" /></TableCell>

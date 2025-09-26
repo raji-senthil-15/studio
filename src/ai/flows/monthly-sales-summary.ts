@@ -16,6 +16,7 @@ const MonthlySalesSummaryInputSchema = z.object({
     z.object({
       productName: z.string(),
       price: z.number(),
+      quantity: z.number(),
       totalAmount: z.number(),
       salesDate: z.string(), // Consider using a date type if possible
     })

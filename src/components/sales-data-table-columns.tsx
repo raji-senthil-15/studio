@@ -100,11 +100,22 @@ export const columns: ColumnDef<Sale>[] = [
     },
   },
   {
+    accessorKey: 'quantity',
+    header: () => <div className="text-right">Quantity</div>,
+    cell: ({ row }) => {
+      const quantity = parseInt(row.getValue('quantity'), 10)
+      return <div className="text-right font-medium">{quantity}</div>
+    },
+  },
+  {
     accessorKey: 'totalAmount',
     header: () => <div className="text-right">Total Amount</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('totalAmount'))
-      const formatted = new Intl.NumberFormat('en-US').format(amount)
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+      }).format(amount)
       return <div className="text-right font-medium">{formatted}</div>
     },
   },
