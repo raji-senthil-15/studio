@@ -32,11 +32,13 @@ const formSchema = z.object({
   }),
 })
 
+export type SaleFormValues = z.infer<typeof formSchema>;
+
 export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<SaleFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       productName: "",
@@ -46,19 +48,13 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
     },
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: SaleFormValues) {
     startTransition(async () => {
-      const formData = new FormData()
-      formData.append('productName', values.productName)
-      formData.append('price', String(values.price))
-      formData.append('quantity', String(values.quantity))
-      formData.append('salesDate', values.salesDate.toISOString())
-
-      const result = await addSale(formData);
+      const result = await addSale(values);
       
       onOpenChange(false);
 
-      if (result?.message && !result.errors) {
+      if (result.success) {
         toast({
             title: 'Success',
             description: result.message,

@@ -5,29 +5,23 @@ import { collection, addDoc, getDocs, deleteDoc, doc, Timestamp, orderBy, query 
 import { z } from 'zod'
 
 import { db } from '@/lib/firebase'
-import type { Sale, SaleFirestoreData } from '@/lib/definitions'
+import type { Sale, SaleFirestoreData, SaleFormValues } from '@/lib/definitions'
 
 const SaleSchema = z.object({
   productName: z.string().min(1, { message: "Product name is required." }),
   price: z.coerce.number().positive({ message: "Price must be a positive number." }),
   quantity: z.coerce.number().int().positive({ message: "Quantity must be a positive integer." }),
-  salesDate: z.string().transform((str) => new Date(str)),
+  salesDate: z.date(),
 });
 
-export async function addSale(formData: FormData) {
-  const rawFormData = {
-    productName: formData.get('productName'),
-    price: formData.get('price'),
-    quantity: formData.get('quantity'),
-    salesDate: formData.get('salesDate'),
-  };
-
-  const validatedFields = SaleSchema.safeParse(rawFormData);
+export async function addSale(validatedData: SaleFormValues) {
+  const validatedFields = SaleSchema.safeParse(validatedData);
 
   if (!validatedFields.success) {
     return {
+      success: false,
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Failed to create sale.',
+      message: 'Failed to create sale due to validation errors.',
     }
   }
 
@@ -43,11 +37,11 @@ export async function addSale(formData: FormData) {
     });
   } catch (error) {
     console.error('Database Error:', error);
-    return { message: 'Failed to create sale.' };
+    return { success: false, message: 'Failed to create sale.' };
   }
 
   revalidatePath('/');
-  return { message: 'Sale added successfully.' };
+  return { success: true, message: 'Sale added successfully.' };
 }
 
 export async function getSales(): Promise<Sale[]> {
