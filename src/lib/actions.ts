@@ -11,16 +11,18 @@ const SaleSchema = z.object({
   productName: z.string().min(1, { message: "Product name is required." }),
   price: z.coerce.number().positive({ message: "Price must be a positive number." }),
   quantity: z.coerce.number().int().positive({ message: "Quantity must be a positive integer." }),
-  salesDate: z.date({ required_error: "Sales date is required." }),
-})
+  salesDate: z.string().transform((str) => new Date(str)),
+});
 
 export async function addSale(formData: FormData) {
-  const validatedFields = SaleSchema.safeParse({
+  const rawFormData = {
     productName: formData.get('productName'),
     price: formData.get('price'),
     quantity: formData.get('quantity'),
-    salesDate: new Date(formData.get('salesDate') as string),
-  })
+    salesDate: formData.get('salesDate'),
+  };
+
+  const validatedFields = SaleSchema.safeParse(rawFormData);
 
   if (!validatedFields.success) {
     return {
