@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -18,14 +18,14 @@ import { addSale } from '@/lib/actions'
 import { useToast } from '@/hooks/use-toast'
 
 const formSchema = z.object({
-  productName: z.string().min(2, {
-    message: "Product name must be at least 2 characters.",
+  productName: z.string().min(1, {
+    message: "Product name is required.",
   }),
   price: z.coerce.number().positive({
     message: "Price must be a positive number.",
   }),
   quantity: z.coerce.number().int().positive({
-    message: "Quantity must be a positive number.",
+    message: "Quantity must be a positive integer.",
   }),
   salesDate: z.date({
     required_error: "A sales date is required.",
@@ -56,21 +56,14 @@ export function AddSaleDialog({ open, onOpenChange }: { open: boolean, onOpenCha
 
       const result = await addSale(formData);
       
+      onOpenChange(false);
+
       if (result?.message && !result.errors) {
         toast({
             title: 'Success',
             description: result.message,
         });
         form.reset();
-        onOpenChange(false);
-      } else if (result?.errors) {
-        // Handle validation errors from server if needed
-        console.error(result.errors);
-        toast({
-            title: 'Error',
-            description: 'Please check the form for errors.',
-            variant: 'destructive',
-        });
       } else {
         toast({
             title: 'Error',
